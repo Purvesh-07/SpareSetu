@@ -1,3 +1,11 @@
+## 🚀 Live Interactive Demo
+
+[Launch SpareSetu](https://purvesh-07-sparesetu.static.hf.space/index.html)
+
+Explore industrial spare-part sourcing, supplier ranking,
+simulated confirmations and predictive maintenance alerts.
+
+
 # SpareSetu
 
 **Intelligent industrial spare-parts sourcing and condition-based maintenance**
