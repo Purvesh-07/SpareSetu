@@ -1,0 +1,7 @@
+fastapi>=0.115.6,<1
+uvicorn>=0.34,<1
+httpx>=0.28,<1
+streamlit>=1.45,<2
+openpyxl>=3.1.5,<4
+defusedxml>=0.7.1,<1
+psycopg[binary]>=3.2,<4

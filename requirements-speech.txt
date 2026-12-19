@@ -1,0 +1,2 @@
+# Optional local CPU voice transcription on a compatible Python installation.
+faster-whisper>=1.1,<2

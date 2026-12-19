@@ -1,0 +1,10 @@
+id,name,area,lat,lon,contact,code,qty
+H1,Demo Bearing Store,Hingna,21.0948,79.025,Demo desk 1,6205-2RS,5
+H1,Demo Bearing Store,Hingna,21.0948,79.025,Demo desk 1,6204-ZZ,6
+H2,Demo Industrial Shop,MIDC,21.109,79.031,Demo desk 2,6205-2RS,10
+H3,Demo Repair Centre,Wadi,21.139,79.041,Demo desk 3,6205-2RS,3
+H4,Demo Shield Supply,Wadi,21.12,79.04,Demo desk 4,6205-ZZ,4
+H5,Demo Belt Supplier,Hingna,21.088,79.003,Demo desk 5,A-42,7
+H6,Demo Sensor Shop,MIDC,21.111,79.042,Demo desk 6,DEMO-SENSOR-01,3
+H7,Demo Valve Works,Wadi,21.131,79.039,Demo desk 7,DEMO-VALVE-01,3
+H8,Demo Parts Desk,Hingna,21.109,79.012,Demo desk 8,6206-2RS,1

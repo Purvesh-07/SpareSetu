@@ -1,0 +1,11 @@
+.env
+*.sqlite3*
+*.db*
+.venv/
+__pycache__/
+*.pyc
+*.log
+firmware/sentinel/secrets.h
+test_results/
+
+.vscode/

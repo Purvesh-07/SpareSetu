@@ -1,0 +1,2 @@
+# Optional PostgreSQL multilingual suggestions
+sentence-transformers>=3.3,<6

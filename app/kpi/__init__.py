@@ -1,0 +1,1 @@
+"""SpareSetu kpi package."""
