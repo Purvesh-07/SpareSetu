@@ -14,6 +14,7 @@ from app.knowledge.catalogue import search
 from app.knowledge.equivalence import alternatives
 from app.registry.importer import parse_file,save,link
 from app.registry.ledger_ocr import read_ledger
+from app.registry import storeroom
 from app.understanding.schema import inspect
 from app.sentinel.ingest import record
 
@@ -79,6 +80,18 @@ def health():
 
 @app.get("/board",dependencies=private)
 def board(): return snapshot()
+
+@app.get("/storeroom", dependencies=private)
+def store_list(q: str = "", exact: bool = False):
+    return {"items": storeroom.listing(q, exact)}
+
+@app.post("/storeroom", dependencies=private)
+def store_count(data: dict):
+    return storeroom.record(data)
+
+@app.get("/storeroom/{entry_id}/history", dependencies=private)
+def store_history(entry_id: str):
+    return {"changes": storeroom.history(entry_id)}
 
 @app.get("/kpi",dependencies=private)
 def kpi(): return snapshot()["metrics"]

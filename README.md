@@ -14,6 +14,12 @@ SpareSetu helps maintenance teams locate nearby industrial spare parts, confirm 
 
 Built as a hackathon prototype focused on industrial maintenance and spare-parts networks in Nagpur, India.
 
+## PS 02 · Twist S2 · Missing spare part
+
+The storekeeper has retired and no location records exist. Start in **Storeroom** with a physical count. Save an unknown part by description, then verify its marking and location. Search by machine or part, record moves and withdrawals, and hand over the register to the next shift.
+
+Open [the standalone demo](space/index.html) in a browser or follow the [one-minute walkthrough and upgrade instructions](docs/Storeroom_S2.md). The Python dashboard provides a shared register. The standalone demo stores sample entries in the current browser.
+
 [Features](#key-features) · [Architecture](#system-architecture) · [Quick start](#quick-start) · [Demo](#demo-workflow) · [Validation](#testing-and-validation)
 
 ---
@@ -28,6 +34,7 @@ SpareSetu brings part identification, inventory discovery and supplier confirmat
 
 | Feature | Capability |
 | --- | --- |
+| Storeroom | Rebuild an empty register, search physical bins, verify counts, issue parts and export a shift handover |
 | Part identification | Identify printed part numbers with Tesseract OCR, with user confirmation before dispatch |
 | Spare-parts knowledge | Normalize codes against a sample catalogue of 62 entries and flag potential alternatives for engineering review |
 | Digital inventory | Import CSV and Excel stock lists, extract draft rows from printed ledgers and review inventory freshness |

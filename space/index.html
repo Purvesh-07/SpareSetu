@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpareSetu · Nagpur parts desk</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f32;--muted:#526a70;--teal:#006c60;--line:#dbe4e3;--white:#fff;--lime:#c8ef76;--bg:#f3f6f5;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",Arial,sans-serif}
+button,select{font:inherit;color:inherit;cursor:pointer;background:white;border:none;font-weight:600}
+button:disabled{cursor:default;opacity:.6}button,select{transition:background-color .14s}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e39f37;outline-offset:3px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;padding:9px 14px}
+button:hover{background:#eff6f3}
+svg.i{width:18px;height:18px;vertical-align:middle;flex-shrink:0}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1160px,94%);margin:auto}
+.top,.row,nav,.brand,.tag,.action,.split{display:flex;align-items:center;gap:10px}
+.top{height:70px;justify-content:space-between}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1px;gap:8px}.brand em{font-style:normal;color:var(--teal)}
+nav{height:100%;gap:6px}nav button{height:100%;font-size:14px;border-radius:0;border-bottom:3px solid transparent;padding:4px 13px 1px;color:var(--muted)}
+nav button.active{color:var(--teal);border-color:var(--teal)}
+.ghost{font-size:13px;color:var(--muted);background:none}
+.tag{font-size:12px;padding:5px 10px;background:#e9f6f0;color:#086352;font-weight:650;border-radius:20px;gap:6px;width:max-content}
+.dot{width:7px;height:7px;background:#159974;border-radius:50%;display:inline-block}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,34px);letter-spacing:-1px;line-height:1.2}h2{font-size:21px;letter-spacing:-.5px}h3{font-size:16px}
+p,.muted{color:var(--muted)}p{font-size:14px;margin-top:5px}
+.split{justify-content:space-between}.heading{margin:30px 0 21px}
+.eyebrow{font:600 11px var(--mono);letter-spacing:1.3px;color:var(--teal);margin-bottom:7px;text-transform:uppercase}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 3px #142a2904;overflow:hidden;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(305px, 33%) 1fr;align-items:start;gap:22px}
+.pad{padding:22px}.hero{background:#092f33;position:relative;color:#fbffef;isolation:isolate;overflow:hidden}
+.hero svg{display:block;width:100%;height:186px}.hero .eyebrow{color:#b2e8bf}.legend{position:absolute;left:21px;bottom:17px;pointer-events:none;text-shadow:1px 1px 4px #082b32}
+.hero strong{font:600 23px var(--mono);letter-spacing:-.6px}.legend .eyebrow{margin-bottom:1px}
+label,.label{font-weight:650;font-size:13px;display:block;margin-bottom:7px}
+select,.choice{width:100%;border:1px solid #bacbca;border-radius:8px;min-height:43px;padding:8px 10px}
+.choice{display:flex;padding:3px;background:var(--bg);margin-bottom:18px;border-color:var(--line)}
+.choice button{flex:1;background:none;font-size:14px;padding:8px 4px}
+.choice button.on{box-shadow:0 1px 4px #0001;background:white;color:var(--teal)}
+.choice .on.urgent{color:#a03b14}.full{width:100%}.primary{background:var(--teal);color:white;padding:12px 18px}
+.primary:hover{background:#005146}.outline{border:1px solid #c8d6d3}
+.details{background:#eff7f5;border-radius:10px;padding:14px;font-size:13px;line-height:1.55}
+small,.small{font-size:13px;color:var(--muted)}.small{margin:12px 0 0}
+.subtitle{padding:21px 22px 18px}
+.count{font:bold 12px var(--mono);background:#e9f2ee;padding:4px 7px;vertical-align:3px;border-radius:5px}
+.supplier{display:grid;grid-template-columns:33px minmax(0,1fr) auto;column-gap:13px;padding:17px 22px;align-items:center;border-top:1px solid #e5ecea}
+.rank{width:33px;height:33px;border:1px solid var(--line);background:#f7f9f8;text-align:center;font:600 13px/31px var(--mono);border-radius:8px;color:#446764}
+.supplier:first-child .rank,.won .rank{background:#d5f1e8;color:#006253;border-color:#bce3d4}
+.meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;font-size:13px;color:var(--muted);margin-top:4px}
+.pill{padding:3px 7px;background:#e4f5ee;color:#046751;font-size:12px;border-radius:5px;white-space:nowrap;font-weight:600}
+.conditional,.warning{background:#fff2d9;color:#8d490e}
+.inquiry,.closed{background:#edf1f4;color:#415769}
+.num{font:600 17px var(--mono);text-align:right}.bar{margin-top:6px;height:5px;width:84px;background:#e8eeec;border-radius:8px}.bar b{height:100%;display:block;background:#138773;border-radius:8px}
+.note{border-top:1px solid var(--line);padding:15px 22px;font-size:13px;color:var(--muted)}
+summary{cursor:pointer;font-weight:600;color:var(--teal)}
+.action{gap:6px;flex-wrap:wrap;justify-content:end}.action button{padding:8px 12px;font-size:14px}
+.tip{border-radius:9px;padding:12px 14px;margin-top:15px;font-size:14px}.won{background:#f3fbf7}
+.success{background:#e0f6eb;color:#005b4a}.success strong{display:block;font-size:17px}
+footer{padding:20px 0 25px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stats b{display:block;font:600 27px var(--mono);margin-top:8px}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}
+th{background:#f6f9f8;color:var(--muted);font-size:13px}
+th,td{padding:13px 22px;border-bottom:1px solid var(--line)}
+td{font-size:14px}tr:last-child td{border:0}.scroll{overflow-x:auto}
+#chart{width:100%;display:block}.mono{font-family:var(--mono)}
+dialog{border:1px solid var(--line);max-width:min(440px,90vw);border-radius:14px;color:inherit;padding:25px}
+dialog::backdrop{background:#092f3377}
+li{margin-bottom:10px}ol{padding-left:24px}
+@media(max-width:930px){
+.top{height:auto;flex-wrap:wrap;padding-top:13px}.top nav{order:3;width:100%;height:47px;justify-content:space-between}nav button{flex:1}
+.grid{grid-template-columns:300px 1fr;gap:15px}.supplier{padding:15px;gap:8px}.pad,.subtitle{padding:17px}.action{grid-column:2/-1;justify-content:start}.heading{margin-top:22px}
+}
+@media(max-width:760px){
+.grid{display:block}.grid>.panel:first-child{margin-bottom:15px}.hero svg{height:120px}.hero strong{font-size:20px}
+.wrap{width:94%}.heading{margin:17px 0}.stats{grid-template-columns:1fr 1fr;gap:10px}.top .row{gap:1px}
+nav{gap:0}nav button{font-size:13px;padding:4px 2px;gap:4px}
+nav button svg.i{display:none}.top .ghost{padding:7px}.brand{font-size:20px}
+.heading>button{font-size:13px;padding:8px;flex-shrink:0}.heading>button svg{display:none}
+.supplier{grid-template-columns:26px minmax(0,1fr) auto;padding:14px 12px}.rank{width:26px;height:28px;line-height:26px}
+.bar{width:48px}.meta{font-size:12px}.num{font-size:15px}h3{font-size:15px}
+th,td{padding:12px}.hero+.pad{padding:15px}.full{font-size:15px}
+}
+@media(max-width:390px){.brand svg{width:27px}.brand{gap:4px}.top .ghost{font-size:0;gap:0}.heading{flex-wrap:wrap}.tag{font-size:11px}}
+nav button{padding-left:10px;padding-right:10px}
+.storeGrid{display:grid;grid-template-columns:minmax(290px,32%) 1fr;gap:22px;align-items:start}
+.walk{border-radius:15px;color:#fff;padding:27px;background:linear-gradient(140deg,#123e41,#08292b)}
+.walk .eyebrow,.walk h2{color:#cef09d}.walk p{color:#e0f0ef;margin-top:12px}.walk ol{margin:24px 0;padding-left:19px}.walk li{padding-left:4px;margin-bottom:14px}
+.walk .sample{background:#cdf08f;color:#053a34}.walk .sample:hover{background:#b8e06d}
+.storeStats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.storeStats .panel{padding:14px 19px}.storeStats b{display:block;font:600 26px var(--mono);margin-top:3px}
+.entry{display:block;width:100%;border:1px solid #b2c8c5;border-radius:8px;min-height:42px;padding:8px 11px;background:#fff;font:400 15px "Segoe UI",Arial,sans-serif;color:#092f33;margin-top:6px}
+.entry:focus{outline:2px solid var(--teal);outline-offset:1px}
+.check{display:flex;gap:7px;align-items:center;font-size:14px;margin:12px 0 0;font-weight:500}
+.check input{accent-color:var(--teal);width:17px;height:17px;flex-shrink:0}
+.empty{background:#f4faf8;color:#425f63;border-top:1px solid var(--line);padding:22px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin-top:20px}
+#editor{width:600px;max-width:95vw;max-height:96dvh;overflow-y:auto;overflow-wrap:anywhere}
+#editor label{min-width:0}#editor form>label{margin-top:14px}
+#problem{color:#9b3212;font-size:14px;margin:14px 0}
+.lot{border-top:1px solid var(--line);padding:17px 22px;overflow-wrap:anywhere}
+.bin{margin:10px 0 4px;color:#075e55}.lot .row,.hand .row{flex-wrap:wrap;margin:12px 0;gap:8px}
+.lot details{font-size:13px}.lot button,.hand button{font-size:14px}
+.hand{margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hand .row{flex-shrink:0}
+.localtip{border-radius:9px;border:1px solid #d6e4e1;padding:11px 14px;margin:8px 0 14px;font-size:14px;overflow-wrap:anywhere}
+.localtip p{font-size:13px;margin-top:2px}.localtip.found{background:#e6f8ec;border-color:#6dbe9b}
+.textlink{background:transparent;color:var(--teal);font-size:14px;padding:5px 0 0}
+#printList{display:none}
+@media(max-width:1050px){nav button{font-size:13px;padding-left:6px;padding-right:6px}nav{gap:3px}.hand{display:block}}
+@media(max-width:820px){.storeGrid{grid-template-columns:1fr;gap:14px}.walk{padding:18px}.walk ol{margin:13px 0}.walk li{margin-bottom:5px}.storeStats .panel{padding:10px}.storeStats{gap:6px}.storeStats small{font-size:12px}.storeStats b{font-size:21px}.hand .row{flex-shrink:1}.hand{padding:14px}.lot{padding:14px}}
+@media(max-width:610px){.top nav{overflow-x:auto;gap:0;height:auto;padding:0 0 3px;flex-wrap:wrap;justify-content:flex-start}nav button{font-size:12px;min-height:39px;flex:1 0 auto;padding:4px 6px}.fields{gap:5px 9px}#editor{padding:16px}.heading{flex-wrap:wrap}.heading h1{font-size:24px}}
+@media print{header,footer,dialog,main>*:not(#printList){display:none!important}#printList{display:block}.printBin{break-inside:avoid;border-bottom:1px solid #888;padding:13px 0}body{background:#fff;color:black}}
+
+
+</style></head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg width="35" height="37" viewBox="0 0 36 38" aria-hidden="true"><path fill="#006b5e" d="M18 0 35 9v20l-17 9L1 29V9Z"/><path fill="none" stroke="#c8ef76" stroke-width="4" d="m26 13-8-4-8 4v3l16 6v3l-8 4-8-4"/></svg><span>Spare<em>Setu</em></span></div>
+<nav id="nav" aria-label="Main"></nav>
+<div class="row"><span class="tag"><i class="dot"></i>Demo mode</span><button id="reset" class="ghost" aria-label="Reset demo" onclick="resetDemo()"></button></div>
+</div></header>
+<main class="wrap" id="main"></main>
+<dialog id="editor"></dialog>
+<footer class="wrap split"><span>Demo only · Use sample data. No supplier messages are sent.</span><span>Requests reset on refresh · Export bin records for handover</span></footer>
+<dialog id="help"><h2>Try a sourcing request</h2><ol><li>Open <b>Storeroom</b> and try a sample find. Check the marking, save it and return to Sourcing to see the bin.</li><li>Select <b>6205-2RS</b> and <b>Line down</b>. Send the practice request.</li><li>Choose <b>No</b> for the first supplier and <b>Yes</b> for the second. The other offers close.</li><li>Try <b>6204-2RS</b> next. The 6204-ZZ offer needs a separate review before you can accept it as a lead.</li><li>Open <b>Sentinel</b> to trigger a request from simulated vibration readings.</li></ol><button class="primary full" onclick="$('help').close()">Got it</button></dialog>
+<dialog id="clear"><h2>Reset this demo?</h2><p>This clears practice requests only. Storeroom records are kept.</p><div class="row" style="margin-top:20px"><button class="outline" onclick="$('clear').close()">Keep results</button><button class="primary" onclick="clearAll()">Reset demo</button></div></dialog>
+<script>
+const [stock,parts,values]=[[{"id":"H1","name":"Demo Bearing Store","area":"Hingna","contact":"Demo desk 1","code":"6204-ZZ","qty":6},{"id":"H1","name":"Demo Bearing Store","area":"Hingna","contact":"Demo desk 1","code":"6205-2RS","qty":5},{"id":"H2","name":"Demo Industrial Shop","area":"MIDC","contact":"Demo desk 2","code":"6205-2RS","qty":10},{"id":"H3","name":"Demo Repair Centre","area":"Wadi","contact":"Demo desk 3","code":"6205-2RS","qty":3},{"id":"H4","name":"Demo Shield Supply","area":"Wadi","contact":"Demo desk 4","code":"6205-ZZ","qty":4},{"id":"H5","name":"Demo Belt Supplier","area":"Hingna","contact":"Demo desk 5","code":"A-42","qty":7},{"id":"H6","name":"Demo Sensor Shop","area":"MIDC","contact":"Demo desk 6","code":"DEMO-SENSOR-01","qty":3},{"id":"H7","name":"Demo Valve Works","area":"Wadi","contact":"Demo desk 7","code":"DEMO-VALVE-01","qty":3},{"id":"H8","name":"Demo Parts Desk","area":"Hingna","contact":"Demo desk 8","code":"6206-2RS","qty":1}],{"6002-2RS":["Bearing",[["H1","inquiry","6002-2RS",0.94,40.224],["H8","inquiry","6002-2RS",1.72,37.228],["H2","inquiry","6002-2RS",2.28,35.342],["H4","inquiry","6002-2RS",3.82,31.156],["H3","inquiry","6002-2RS",5.64,27.599]]],"6002-ZZ":["Bearing",[["H1","inquiry","6002-ZZ",0.94,40.224],["H8","inquiry","6002-ZZ",1.72,37.228],["H2","inquiry","6002-ZZ",2.28,35.342],["H4","inquiry","6002-ZZ",3.82,31.156],["H3","inquiry","6002-ZZ",5.64,27.599]]],"6003-2RS":["Bearing",[["H1","inquiry","6003-2RS",0.94,40.224],["H8","inquiry","6003-2RS",1.72,37.228],["H2","inquiry","6003-2RS",2.28,35.342],["H4","inquiry","6003-2RS",3.82,31.156],["H3","inquiry","6003-2RS",5.64,27.599]]],"6003-ZZ":["Bearing",[["H1","inquiry","6003-ZZ",0.94,40.224],["H8","inquiry","6003-ZZ",1.72,37.228],["H2","inquiry","6003-ZZ",2.28,35.342],["H4","inquiry","6003-ZZ",3.82,31.156],["H3","inquiry","6003-ZZ",5.64,27.599]]],"6004-2RS":["Bearing",[["H1","inquiry","6004-2RS",0.94,40.224],["H8","inquiry","6004-2RS",1.72,37.228],["H2","inquiry","6004-2RS",2.28,35.342],["H4","inquiry","6004-2RS",3.82,31.156],["H3","inquiry","6004-2RS",5.64,27.599]]],"6004-ZZ":["Bearing",[["H1","inquiry","6004-ZZ",0.94,40.224],["H8","inquiry","6004-ZZ",1.72,37.228],["H2","inquiry","6004-ZZ",2.28,35.342],["H4","inquiry","6004-ZZ",3.82,31.156],["H3","inquiry","6004-ZZ",5.64,27.599]]],"6005-2RS":["Bearing",[["H1","inquiry","6005-2RS",0.94,40.224],["H8","inquiry","6005-2RS",1.72,37.228],["H2","inquiry","6005-2RS",2.28,35.342],["H4","inquiry","6005-2RS",3.82,31.156],["H3","inquiry","6005-2RS",5.64,27.599]]],"6005-ZZ":["Bearing",[["H1","inquiry","6005-ZZ",0.94,40.224],["H8","inquiry","6005-ZZ",1.72,37.228],["H2","inquiry","6005-ZZ",2.28,35.342],["H4","inquiry","6005-ZZ",3.82,31.156],["H3","inquiry","6005-ZZ",5.64,27.599]]],"6006-2RS":["Bearing",[["H1","inquiry","6006-2RS",0.94,40.224],["H8","inquiry","6006-2RS",1.72,37.228],["H2","inquiry","6006-2RS",2.28,35.342],["H4","inquiry","6006-2RS",3.82,31.156],["H3","inquiry","6006-2RS",5.64,27.599]]],"6006-ZZ":["Bearing",[["H1","inquiry","6006-ZZ",0.94,40.224],["H8","inquiry","6006-ZZ",1.72,37.228],["H2","inquiry","6006-ZZ",2.28,35.342],["H4","inquiry","6006-ZZ",3.82,31.156],["H3","inquiry","6006-ZZ",5.64,27.599]]],"6007-2RS":["Bearing",[["H1","inquiry","6007-2RS",0.94,40.224],["H8","inquiry","6007-2RS",1.72,37.228],["H2","inquiry","6007-2RS",2.28,35.342],["H4","inquiry","6007-2RS",3.82,31.156],["H3","inquiry","6007-2RS",5.64,27.599]]],"6007-ZZ":["Bearing",[["H1","inquiry","6007-ZZ",0.94,40.224],["H8","inquiry","6007-ZZ",1.72,37.228],["H2","inquiry","6007-ZZ",2.28,35.342],["H4","inquiry","6007-ZZ",3.82,31.156],["H3","inquiry","6007-ZZ",5.64,27.599]]],"6202-2RS":["Bearing",[["H1","inquiry","6202-2RS",0.94,40.224],["H8","inquiry","6202-2RS",1.72,37.228],["H2","inquiry","6202-2RS",2.28,35.342],["H4","inquiry","6202-2RS",3.82,31.156],["H3","inquiry","6202-2RS",5.64,27.599]]],"6202-ZZ":["Bearing",[["H1","inquiry","6202-ZZ",0.94,40.224],["H8","inquiry","6202-ZZ",1.72,37.228],["H2","inquiry","6202-ZZ",2.28,35.342],["H4","inquiry","6202-ZZ",3.82,31.156],["H3","inquiry","6202-ZZ",5.64,27.599]]],"6203-2RS":["Bearing",[["H1","inquiry","6203-2RS",0.94,40.224],["H8","inquiry","6203-2RS",1.72,37.228],["H2","inquiry","6203-2RS",2.28,35.342],["H4","inquiry","6203-2RS",3.82,31.156],["H3","inquiry","6203-2RS",5.64,27.599]]],"6203-ZZ":["Bearing",[["H1","inquiry","6203-ZZ",0.94,40.224],["H8","inquiry","6203-ZZ",1.72,37.228],["H2","inquiry","6203-ZZ",2.28,35.342],["H4","inquiry","6203-ZZ",3.82,31.156],["H3","inquiry","6203-ZZ",5.64,27.599]]],"6204-2RS":["Bearing",[["H1","conditional","6204-ZZ",0.94,62.224],["H8","inquiry","6204-2RS",1.72,37.228],["H2","inquiry","6204-2RS",2.28,35.342],["H4","inquiry","6204-2RS",3.82,31.156],["H3","inquiry","6204-2RS",5.64,27.599]]],"6204-ZZ":["Bearing",[["H1","exact","6204-ZZ",0.94,83.224],["H8","inquiry","6204-ZZ",1.72,37.228],["H2","inquiry","6204-ZZ",2.28,35.342],["H4","inquiry","6204-ZZ",3.82,31.156],["H3","inquiry","6204-ZZ",5.64,27.599]]],"6205-2RS":["Bearing",[["H1","exact","6205-2RS",0.94,83.224],["H2","exact","6205-2RS",2.28,78.342],["H3","exact","6205-2RS",5.64,70.599],["H4","conditional","6205-ZZ",3.82,53.156],["H8","inquiry","6205-2RS",1.72,37.228]]],"6205-ZZ":["Bearing",[["H4","exact","6205-ZZ",3.82,74.156],["H1","conditional","6205-2RS",0.94,62.224],["H2","conditional","6205-2RS",2.28,57.342],["H3","conditional","6205-2RS",5.64,49.599],["H8","inquiry","6205-ZZ",1.72,37.228]]],"6206-2RS":["Bearing",[["H8","exact","6206-2RS",1.72,80.228],["H1","inquiry","6206-2RS",0.94,40.224],["H2","inquiry","6206-2RS",2.28,35.342],["H4","inquiry","6206-2RS",3.82,31.156],["H3","inquiry","6206-2RS",5.64,27.599]]],"6206-ZZ":["Bearing",[["H8","conditional","6206-2RS",1.72,59.228],["H1","inquiry","6206-ZZ",0.94,40.224],["H2","inquiry","6206-ZZ",2.28,35.342],["H4","inquiry","6206-ZZ",3.82,31.156],["H3","inquiry","6206-ZZ",5.64,27.599]]],"6207-2RS":["Bearing",[["H1","inquiry","6207-2RS",0.94,40.224],["H8","inquiry","6207-2RS",1.72,37.228],["H2","inquiry","6207-2RS",2.28,35.342],["H4","inquiry","6207-2RS",3.82,31.156],["H3","inquiry","6207-2RS",5.64,27.599]]],"6207-ZZ":["Bearing",[["H1","inquiry","6207-ZZ",0.94,40.224],["H8","inquiry","6207-ZZ",1.72,37.228],["H2","inquiry","6207-ZZ",2.28,35.342],["H4","inquiry","6207-ZZ",3.82,31.156],["H3","inquiry","6207-ZZ",5.64,27.599]]],"6302-2RS":["Bearing",[["H1","inquiry","6302-2RS",0.94,40.224],["H8","inquiry","6302-2RS",1.72,37.228],["H2","inquiry","6302-2RS",2.28,35.342],["H4","inquiry","6302-2RS",3.82,31.156],["H3","inquiry","6302-2RS",5.64,27.599]]],"6302-ZZ":["Bearing",[["H1","inquiry","6302-ZZ",0.94,40.224],["H8","inquiry","6302-ZZ",1.72,37.228],["H2","inquiry","6302-ZZ",2.28,35.342],["H4","inquiry","6302-ZZ",3.82,31.156],["H3","inquiry","6302-ZZ",5.64,27.599]]],"6303-2RS":["Bearing",[["H1","inquiry","6303-2RS",0.94,40.224],["H8","inquiry","6303-2RS",1.72,37.228],["H2","inquiry","6303-2RS",2.28,35.342],["H4","inquiry","6303-2RS",3.82,31.156],["H3","inquiry","6303-2RS",5.64,27.599]]],"6303-ZZ":["Bearing",[["H1","inquiry","6303-ZZ",0.94,40.224],["H8","inquiry","6303-ZZ",1.72,37.228],["H2","inquiry","6303-ZZ",2.28,35.342],["H4","inquiry","6303-ZZ",3.82,31.156],["H3","inquiry","6303-ZZ",5.64,27.599]]],"6304-2RS":["Bearing",[["H1","inquiry","6304-2RS",0.94,40.224],["H8","inquiry","6304-2RS",1.72,37.228],["H2","inquiry","6304-2RS",2.28,35.342],["H4","inquiry","6304-2RS",3.82,31.156],["H3","inquiry","6304-2RS",5.64,27.599]]],"6304-ZZ":["Bearing",[["H1","inquiry","6304-ZZ",0.94,40.224],["H8","inquiry","6304-ZZ",1.72,37.228],["H2","inquiry","6304-ZZ",2.28,35.342],["H4","inquiry","6304-ZZ",3.82,31.156],["H3","inquiry","6304-ZZ",5.64,27.599]]],"6305-2RS":["Bearing",[["H1","inquiry","6305-2RS",0.94,40.224],["H8","inquiry","6305-2RS",1.72,37.228],["H2","inquiry","6305-2RS",2.28,35.342],["H4","inquiry","6305-2RS",3.82,31.156],["H3","inquiry","6305-2RS",5.64,27.599]]],"6305-ZZ":["Bearing",[["H1","inquiry","6305-ZZ",0.94,40.224],["H8","inquiry","6305-ZZ",1.72,37.228],["H2","inquiry","6305-ZZ",2.28,35.342],["H4","inquiry","6305-ZZ",3.82,31.156],["H3","inquiry","6305-ZZ",5.64,27.599]]],"6306-2RS":["Bearing",[["H1","inquiry","6306-2RS",0.94,40.224],["H8","inquiry","6306-2RS",1.72,37.228],["H2","inquiry","6306-2RS",2.28,35.342],["H4","inquiry","6306-2RS",3.82,31.156],["H3","inquiry","6306-2RS",5.64,27.599]]],"6306-ZZ":["Bearing",[["H1","inquiry","6306-ZZ",0.94,40.224],["H8","inquiry","6306-ZZ",1.72,37.228],["H2","inquiry","6306-ZZ",2.28,35.342],["H4","inquiry","6306-ZZ",3.82,31.156],["H3","inquiry","6306-ZZ",5.64,27.599]]],"6307-2RS":["Bearing",[["H1","inquiry","6307-2RS",0.94,40.224],["H8","inquiry","6307-2RS",1.72,37.228],["H2","inquiry","6307-2RS",2.28,35.342],["H4","inquiry","6307-2RS",3.82,31.156],["H3","inquiry","6307-2RS",5.64,27.599]]],"6307-ZZ":["Bearing",[["H1","inquiry","6307-ZZ",0.94,40.224],["H8","inquiry","6307-ZZ",1.72,37.228],["H2","inquiry","6307-ZZ",2.28,35.342],["H4","inquiry","6307-ZZ",3.82,31.156],["H3","inquiry","6307-ZZ",5.64,27.599]]],"A-36":["V-belt",[["H5","inquiry","A-36",1.5,38.003]]],"A-38":["V-belt",[["H5","inquiry","A-38",1.5,38.003]]],"A-40":["V-belt",[["H5","inquiry","A-40",1.5,38.003]]],"A-42":["V-belt",[["H5","exact","A-42",1.5,81.003]]],"A-44":["V-belt",[["H5","inquiry","A-44",1.5,38.003]]],"A-46":["V-belt",[["H5","inquiry","A-46",1.5,38.003]]],"A-48":["V-belt",[["H5","inquiry","A-48",1.5,38.003]]],"A-50":["V-belt",[["H5","inquiry","A-50",1.5,38.003]]],"A-52":["V-belt",[["H5","inquiry","A-52",1.5,38.003]]],"A-54":["V-belt",[["H5","inquiry","A-54",1.5,38.003]]],"B-36":["V-belt",[["H5","inquiry","B-36",1.5,38.003]]],"B-38":["V-belt",[["H5","inquiry","B-38",1.5,38.003]]],"B-40":["V-belt",[["H5","inquiry","B-40",1.5,38.003]]],"B-42":["V-belt",[["H5","inquiry","B-42",1.5,38.003]]],"B-44":["V-belt",[["H5","inquiry","B-44",1.5,38.003]]],"B-46":["V-belt",[["H5","inquiry","B-46",1.5,38.003]]],"B-48":["V-belt",[["H5","inquiry","B-48",1.5,38.003]]],"B-50":["V-belt",[["H5","inquiry","B-50",1.5,38.003]]],"B-52":["V-belt",[["H5","inquiry","B-52",1.5,38.003]]],"B-54":["V-belt",[["H5","inquiry","B-54",1.5,38.003]]],"DEMO-SENSOR-01":["Sensor",[["H6","exact","DEMO-SENSOR-01",3.29,75.438]]],"DEMO-SENSOR-02":["Sensor",[["H6","inquiry","DEMO-SENSOR-02",3.29,32.438]]],"DEMO-SENSOR-03":["Sensor",[["H6","inquiry","DEMO-SENSOR-03",3.29,32.438]]],"DEMO-VALVE-01":["Valve",[["H7","exact","DEMO-VALVE-01",4.76,72.157]]],"DEMO-VALVE-02":["Valve",[["H7","inquiry","DEMO-VALVE-02",4.76,29.157]]],"DEMO-VALVE-03":["Valve",[["H7","inquiry","DEMO-VALVE-03",4.76,29.157]]]},[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.6,0.6,0.6]];
+const $=id=>document.getElementById(id);
+const names={desk:'Sourcing',store:'Storeroom',stock:'Suppliers',sensor:'Sentinel',log:'History'};
+const paths={store:'M3 3h18v18H3z M3 12h18M12 3v9M8 12v9M7 7h1M16 7h1M14 16h2',desk:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',stock:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5M12 12v10M7 5l9 5',sensor:'M2 12h5l3-9 4 18 3-9h5',log:'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v5l3 2',reset:'M3 4v6h6M3 10a9 9 0 1 1 1 7',send:'M3 3l19 9L3 21l3-9zM6 12h15',line:'M14 2 4 14h7l-1 8 10-12h-7z',play:'M6 4v16l13-8z',help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17h.01'};
+function icon(n){return `<svg class="i" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[n]}"/></svg>`}
+$('reset').innerHTML=icon('reset')+'Reset';
+let view='desk',code='6205-2RS',urgent=true,jobs=[],job=null,step=0,playing=false,nextSample=0,sensorJob=null;
+const preferred=['6205-2RS','6204-2RS','6205-ZZ','6206-2RS','6204-ZZ','A-42','DEMO-SENSOR-01','DEMO-VALVE-01'];
+const statuses={confirmed:'Confirmed',pending:'Awaiting replies',declined:'All declined',expired:'Expired',cancelled:'Cancelled'};
+const time=ms=>[Math.floor(ms/60000),Math.floor(ms/1000)%60].map(x=>String(x).padStart(2,'0')).join(':');
+const active=()=>job?.state==='pending';
+function clearAll(){$('clear').close();job=null;jobs=[];code=preferred[0];urgent=true;step=0;playing=false;sensorJob=null;go('desk')}
+function resetDemo(){if(jobs.length||step)$('clear').showModal();else clearAll()}
+function go(v){if(view==='store'&&v!=='store')notice='';view=v;render();window.scrollTo(0,0)}
+function title(label,h,action=''){return `<div class="split heading"><div><div class="eyebrow">${label}</div><h1>${h}</h1></div>${action}</div>`}
+function candidates(){
+ return parts[code][1].map(([id,rel,item,km,score])=>{
+  const holder=stock.find(s=>s.id===id), qty=stock.find(s=>s.id===id&&s.code===item)?.qty;
+  return {id,rel,item,km,score,name:holder.name,area:holder.area,contact:holder.contact,qty}
+ })
+}
+function start(sensor=false,stay=false){
+ if(active()||playing)return;
+ const now=Date.now();
+ job={code,urgent,sensor,id:'SS-'+String(jobs.length+1).padStart(3,'0'),start:now,end:now+(urgent?300000:900000),wide:now+(urgent?20000:60000),state:'pending',
+ rows:candidates().map((d,i)=>({...d,status:i<(urgent?3:2)?'waiting':'queued'}))};
+ jobs.unshift(job);if(sensor)sensorJob=job;
+ if(stay)return;go('desk');if(innerWidth<761)$('results').scrollIntoView({block:'start'})
+}
+function finish(state,d){
+ if(!active())return;
+ job.state=state;job.winner=d;job.stop=state==='expired'?job.end:Date.now();
+ for(const r of job.rows)if(['waiting','review','queued'].includes(r.status))r.status=r===d?'won':state==='expired'?'expired':'closed';
+}
+function advance(){
+ if(!active())return false;
+ if(Date.now()>=job.end){finish('expired');return true}
+ const open=job.rows.some(r=>['waiting','review'].includes(r.status));
+ if(!open||Date.now()>=job.wide){
+  const next=job.rows.filter(r=>r.status==='queued');
+  if(next.length){next.forEach(r=>r.status='waiting');return true}
+  if(!open){finish('declined');return true}
+ }
+ return false
+}
+function reply(i,a){
+ advance();if(!active()){render();return}
+ const r=job.rows[i];
+ if(r.status==='waiting'){
+  if(a==='no')r.status='declined';
+  else if(a==='yes'){if(r.rel==='conditional')r.status='review';else finish('confirmed',r)}
+ }else if(r.status==='review'){
+  if(a==='accept')finish('confirmed',r);else if(a==='reject')r.status='rejected'
+ }
+ advance();render();if(!active()&&innerWidth<761)$('results').scrollIntoView()
+}
+function another(c=code){if(active()||playing)return;code=c;job=null;go('desk')}
+
+function graphic(){
+ const cat=parts[code][0];
+ const ring=(r,w,fill)=>`<circle r="${r}" stroke="${fill}" stroke-width="${w}" fill="none"/>`;
+ const balls=Array.from({length:12},(_,i)=>`<g transform="rotate(${i*30}) translate(0 -64)"><circle r="15" fill="#405659"/><circle r="13.5" fill="url(#ball)" transform="rotate(${-i*30})"/></g>`).join('');
+ const bearing=`<g transform="translate(260 83) rotate(-26) scale(.88 1)">
+ <g transform="translate(17 15)">${ring(68,78,'url(#edge)')}${ring(31,4,'#a5c3c6')}</g>
+ ${ring(69,79,'#293e43')}${ring(69,77,'url(#face)')}${ring(65,43,'#182e35')}${ring(65,35,'url(#edge)')}${balls}${ring(83,4,'#183035')}${ring(46,5,'#203d40')}${ring(86,2,'#f6ffff')}${ring(106,2,'#f6ffff')}${ring(43,2,'#fff')}${ring(32,2,'#4e676b')}${ring(100,1,'#657e80')}
+ </g>`;
+ const vBelt=`<g transform="translate(237 90) rotate(-43)"><rect x="-121" y="-49" width="242" height="116" rx="57" fill="none" stroke="#071618" stroke-width="23"/><rect x="-121" y="-60" width="242" height="116" rx="57" fill="none" stroke="url(#edge)" stroke-width="18"/><rect x="-121" y="-60" width="242" height="116" rx="57" fill="none" stroke="#253c3b" stroke-width="11" stroke-dasharray="2 1"/></g>`;
+ const valve=`<g transform="translate(249 100) rotate(-18)" fill="url(#face)"><rect x="-111" y="-24" width="222" height="57" rx="10"/><rect x="-110" y="-38" width="21" height="85" rx="5"/><rect x="89" y="-38" width="21" height="85" rx="5"/><rect x="-13" y="-72" width="26" height="76"/><circle r="47"/><circle r="31" fill="url(#edge)"/><rect x="-55" y="-80" width="110" height="15" rx="7" fill="#b6eb74"/></g>`;
+ const sensor=`<g transform="translate(240 88) rotate(-38)"><path d="M-68 0h-90" stroke="#45a693" stroke-width="12"/><rect x="-86" y="-32" width="170" height="64" rx="7" fill="url(#face)"/><path d="M-10 0h85" stroke="#526367" stroke-width="64" stroke-dasharray="2 4"/><rect x="76" y="-31" width="21" height="62" rx="5" fill="#b6eb74"/><circle cx="-55" r="7" fill="#0b7364"/></g>`;
+ return `<div class="hero"><svg viewBox="0 0 380 188" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><defs>
+ <pattern id="grid" width="19" height="19" patternUnits="userSpaceOnUse"><path d="M0 19V0H19" stroke="#47948c" stroke-width=".65" opacity=".55" fill="none"/></pattern>
+ <linearGradient id="face" x2="1" y2=".6"><stop stop-color="#70878b"/><stop offset=".23" stop-color="#f0ffff"/><stop offset=".49" stop-color="#80989b"/><stop offset=".72" stop-color="#e3f4f3"/><stop offset="1" stop-color="#9cb6bc"/></linearGradient>
+ <linearGradient id="edge" x2=".15" y2="1"><stop stop-color="#1d383d"/><stop offset=".22" stop-color="#a2b9b9"/><stop offset=".4" stop-color="#2b434a"/><stop offset=".52" stop-color="#a5bcbd"/><stop offset=".86" stop-color="#253d43"/><stop offset="1" stop-color="#6e888b"/></linearGradient>
+ <radialGradient id="ball" cx=".3" cy=".22" r=".85"><stop stop-color="white"/><stop offset=".3" stop-color="#c2d5d5"/><stop offset=".65" stop-color="#566e74"/><stop offset=".91" stop-color="#1b3036"/><stop offset="1" stop-color="#839599"/></radialGradient></defs>
+ <rect x="-1000" width="1500" height="188" fill="url(#grid)"/><path d="M20 44h73l38 39h83" stroke="#b8eecb" stroke-dasharray="4 3" fill="none"/><circle cx="20" cy="44" r="4" fill="#c8ef76"/>
+ ${{Bearing:bearing,'V-belt':vBelt,Valve:valve,Sensor:sensor}[cat]}
+ </svg><div class="legend"><div class="eyebrow">${cat}</div><strong>${code}</strong></div></div>`
+}
+function controls(){
+ const opts=a=>a.map(c=>`<option ${code===c?'selected':''} value="${c}">${c} · ${parts[c][0]}</option>`).join('');
+ if(job)return `<div class="eyebrow">${job.id} · ${job.sensor?'Sentinel':'Manual'}</div><h2>${urgent?'Line down':'Normal priority'}</h2><p>Hingna, Nagpur · 25 km radius</p>
+ <div class="details" style="margin:17px 0"><b>${active()?'Time remaining':'Time elapsed'}</b><div class="mono" id="clock" style="font-size:28px">${time(active()?Math.max(0,job.end-Date.now()):job.stop-job.start)}</div>${active()&&job.rows.some(r=>r.status==='queued')?`<span id="widen"></span>`:statuses[job.state]}</div>
+ ${active()?`<button class="outline full" onclick="finish('cancelled');render()">Cancel request</button>`:`<button class="primary full" onclick="another()">New request</button>`}`;
+ return `<label for="code">Part number</label><select id="code" onchange="code=this.value;render()"><optgroup label="Try these first">${opts(preferred)}</optgroup><optgroup label="More catalogue parts">${opts(Object.keys(parts).filter(c=>!preferred.includes(c)))}</optgroup></select>
+ <div class="label" style="margin-top:15px">Urgency</div><div class="choice"><button aria-pressed="${urgent}" class="urgent ${urgent?'on':''}" onclick="urgent=true;render()">${icon('line')}Line down</button><button aria-pressed="${!urgent}" class="${urgent?'':'on'}" onclick="urgent=false;render()">Normal</button></div>
+ ${localTip()}
+ <button class="primary full" onclick="start()" ${playing?'disabled':''}>${icon('send')}${playing?'Sentinel replay running':'Send practice request'}</button>
+ <p class="small">${playing?'An automatic request will open after the replay.':`Start with up to ${urgent?3:2} suppliers. Invite the rest after ${urgent?'20 seconds':'1 minute'} or if everyone declines.`}</p>`
+}
+function response(r,i){
+ const b=(a,label,primary=false)=>`<button class="${primary?'primary':'outline'}" onclick="reply(${i},'${a}')" aria-label="${label} · ${r.name}">${label}</button>`;
+ if(r.status==='waiting')return b('no','No')+b('yes',r.rel==='conditional'?'Offer':'Yes',true);
+ if(r.status==='review')return b('reject','Reject')+b('accept','Accept lead',true);
+ return `<span class="pill ${r.status==='won'?'':'closed'}">${({won:'Selected',queued:'Queued',closed:'Closed',rejected:'Rejected',declined:'Declined',expired:'Expired'})[r.status]}</span>`
+}
+function resultHead(rows){
+ if(!job)return `<div class="split"><h2>Ranked suppliers <span class="count">${rows.length}</span></h2><small>Score / 100</small></div><p>${rows.filter(d=>d.rel==='exact').length} exact matches within 25 km of Hingna, Nagpur.</p>`;
+ if(active())return `<h2>Simulate supplier replies</h2><p>Choose a response for each supplier. The first accepted lead closes all other offers.</p>`;
+ const w=job.winner;
+ return w?`<h2>Lead confirmed</h2><div class="tip success"><strong>${w.name} · ${w.area}</strong>${w.contact} · ${w.km} km · ${w.item}<br>Other offers closed. Verify the part before pickup.</div>${w.rel==='conditional'?'<div class="tip warning">Different suffix. Verify suitability with the manufacturer before installation.</div>':''}`:`<h2>${statuses[job.state]}</h2><p>No supplier was selected. Start another request to try again.</p>`
+}
+function desk(){
+ const rows=job?job.rows:candidates();
+ return title('Nagpur / Maintenance',job?'Request '+job.id:'Source a spare part',`<button class="outline" onclick="$('help').showModal()">${icon('help')}How to try it</button>`)+`<div class="grid"><section class="panel">${graphic()}<div class="pad">${controls()}</div></section>
+ <section class="panel" id="results"><div class="subtitle">${resultHead(rows)}</div>
+ <div>${rows.map((r,i)=>`<div class="supplier ${r.status==='won'?'won':''}"><div class="rank">${String(i+1).padStart(2,'0')}</div>
+ <div><h3>${r.name}</h3><div class="meta"><span>${r.area} · ${r.km} km</span><span class="pill ${r.rel}">${r.rel==='exact'?'Exact match':r.rel==='conditional'?'Review '+r.item:'Ask for '+code}</span><span>${r.rel==='inquiry'?'Stock unknown':r.qty+' in stock'}</span></div>
+ ${r.status==='review'?`<div class="tip warning">The supplier offered ${r.item} instead of ${code}. Accept only as a lead for inspection.</div>`:''}</div>
+ ${job?`<div class="action">${response(r,i)}</div>`:`<div class="num">${r.score.toFixed(1)}<div class="bar"><b style="width:${r.score}%"></b></div></div>`}</div>`).join('')}</div>
+ <details class="note"><summary>How are suppliers ranked?</summary><p>Exact matches come first, followed by same-base bearings with a different suffix, then suppliers in the same category. A different suffix needs engineering review. The list shows up to five suppliers.</p><p>SpareSetu weights part match at 35%, distance at 25%, reply history and freshness at 15% each, and trust at 10%. This demo uses scores calculated from the initial sample inventory. Practice replies do not change the ranking.</p></details></section></div>`
+}
+// S2. Only append revisions. No supplier listing is ever inserted in this register.
+const storeKey='sparesetu.storeroom.v1';
+const limits={code:64,description:160,room:48,rack:32,shelf:32,bin:32,operator:60};
+const placeFields=['room','rack','shelf','bin'];
+const escapeText=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const compact=s=>s.trim().replace(/\s+/g,' ');
+const codeKey=s=>s.toUpperCase().replace(/[\t -]/g,'');
+const normalCode=s=>Object.keys(parts).find(k=>codeKey(k)===codeKey(s))||compact(s).toUpperCase();
+const place=r=>`${r.room} → Rack ${r.rack} → Shelf ${r.shelf} → Bin ${r.bin}`;
+const current=lot=>lot[lot.length-1];
+const uniqueKey=r=>JSON.stringify([...placeFields.map(k=>r[k].toUpperCase()),r.code||'?'+r.description.toUpperCase()]);
+const inStock=r=>r.verified&&r.qty>0;
+const findHere=c=>store.map(current).filter(r=>inStock(r)&&r.code===normalCode(c));
+const stamp=r=>new Date(r.updated).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const statusText=r=>!r.verified?'Needs a check':r.qty?'Checked':'Empty';
+let store=[],storeReadOnly=false,volatileStore=false,lastStore=null,findText='',pendingOnly=false,notice='',draftIndex=-1;
+function validateRecord(r){
+ if(!r||typeof r!=='object')throw Error('Invalid register entry.');
+ for(const [k,n] of Object.entries(limits)){
+  if(typeof r[k]!=='string'||r[k].length>n||/[\x00-\x1f\x7f]/.test(r[k]))throw Error('Check the '+k+' field.');
+  r[k]=compact(r[k])
+ }
+ r.code=normalCode(r.code);
+ if(!r.code&&!r.description)throw Error('Add the marking or a description of the unknown item.');
+ if(!r.operator||placeFields.some(k=>!r[k]))throw Error('Fill in every location field and the operator.');
+ if(typeof r.verified!=='boolean'||(r.verified&&!r.code))throw Error('Enter the full code before verifying. Leave the box unchecked for unidentified parts.');
+ if(!Number.isInteger(r.qty)||r.qty<0||r.qty>999999)throw Error('Use a whole count from 0 to 999999.');
+ if(!['count','move','issue'].includes(r.action)||!Number.isFinite(r.updated)||!Number.isFinite(new Date(r.updated).getTime()))throw Error('Invalid register history.');
+ return r
+}
+function decodeStore(raw){
+ const obj=JSON.parse(raw),seen=new Set();
+ if(obj.format!==storeKey||!Array.isArray(obj.lots))throw Error('Choose a SpareSetu handover file.');
+ for(const lot of obj.lots){
+  if(!Array.isArray(lot)||!lot.length)throw Error('This backup has an empty record.');
+  lot.forEach(validateRecord);
+  const key=uniqueKey(current(lot));if(seen.has(key))throw Error('Duplicate record in backup.');seen.add(key)
+ }
+ return obj.lots
+}
+function loadStore(){
+ try{lastStore=localStorage.getItem(storeKey)}catch(e){volatileStore=true;return}
+ if(lastStore!==null){try{store=decodeStore(lastStore)}catch(e){storeReadOnly=true}}
+}
+function packStore(lots){return JSON.stringify({format:storeKey,lots})}
+function commitStore(lots){
+ if(storeReadOnly)throw Error('Refresh the page before changing this register.');
+ const raw=packStore(lots);
+ if(!volatileStore){
+  try{
+   if(localStorage.getItem(storeKey)!==lastStore){storeReadOnly=true;throw Error('The register changed in another tab. Refresh before saving.')}
+   localStorage.setItem(storeKey,raw);lastStore=raw
+  }catch(e){
+   if(storeReadOnly)throw e;
+   if(lastStore!==null)throw Error('Storage is full or blocked. The change was not saved. Export a backup before continuing.');
+   volatileStore=true
+  }
+ }
+ store=lots
+}
+function addRevision(i,r){
+ validateRecord(r);
+ if(store.some((lot,j)=>j!==i&&uniqueKey(current(lot))===uniqueKey(r)))throw Error('This item is already in this bin. Update the existing count instead.');
+ const next=store.slice();
+ if(i<0)next.push([r]);else next[i]=[...store[i],r];
+ commitStore(next)
+}
+function localTip(){
+ const hits=findHere(code);
+ return `<div class="localtip ${hits.length?'found':''}">
+ <strong>${hits.length?`In your storeroom · ${hits.reduce((a,b)=>a+b.qty,0)} checked`:'Check your storeroom first'}</strong>
+ <p>${hits.length?hits.map(r=>`${escapeText(place(r))} · ${r.qty} units`).join('<br>'):store.length?'No checked local match for this code.':'No bins recorded yet. Start with a shelf count.'}</p>
+ <button class="textlink" onclick="openStore(${hits.length?'true':'false'})">${hits.length?'Locate or issue stock':'Open storeroom'} →</button></div>`
+}
+function openStore(matches=false){
+ findText=matches?code:'';pendingOnly=false;notice='';go('store')
+}
+function storePage(){
+ const rows=store.map(current);
+ const stats=[['Bins recorded',new Set(rows.map(place)).size],['Need checking',rows.filter(r=>!r.verified).length],['Checked units',rows.filter(inStock).reduce((a,r)=>a+r.qty,0)]];
+ const hint=storeReadOnly?'Register unreadable or changed. Reload before editing.':volatileStore?'Browser storage is unavailable. Save a handover before you close or refresh.':'Stored in this browser only. Save a handover before changing devices or clearing site data.';
+ return title('PS 02 · Twist S2','Storeroom',`<button class="primary" onclick="editFind()" ${storeReadOnly?'disabled':''}>＋ Record a find</button>`)+`
+ <div class="storeGrid"><div class="walk"><div class="eyebrow">Start without a ledger</div>
+ <h2>Where is every part?</h2><p>The storekeeper has retired. Rebuild the register one bin at a time.</p>
+ <ol><li>Label the rack, shelf and bin.</li><li>Count what you see. Describe any item with an unreadable marking.</li><li>Check the full code and location before issuing a part.</li></ol>
+ <button class="sample" onclick="editFind(-1,true)" ${storeReadOnly?'disabled':''}>Try a sample find →</button></div>
+ <div><div class="storeStats">${stats.map(([k,v])=>`<div class="panel"><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+ <section class="panel">
+ <div class="pad"><label for="find">Find a part or location</label><input class="entry" type="search" id="find" oninput="findText=this.value;refreshRows()" value="${escapeText(findText)}" placeholder="Try 6205, conveyor, rack or bin">
+ <label class="check"><input type="checkbox" ${pendingOnly?'checked':''} onchange="pendingOnly=this.checked;refreshRows()"> Only items needing a check</label>
+ ${notice?`<div role="status" class="tip success">${escapeText(notice)}</div>`:''}</div>
+ <div id="lots">${storeRows()}</div></section></div></div>
+ <section class="panel pad hand"><div><h3>Shift handover</h3><p class="${volatileStore||storeReadOnly?'warning':''}">${hint}</p><p>Export includes all locations, counts and changes. Share only with authorized staff.</p></div>
+ <div class="row"><button class="outline" onclick="downloadStore()" ${!store.length?'disabled':''}>Save handover</button>
+ ${store.length?'<button class="outline" onclick="printBins()">Print register</button>':`<button class="outline" onclick="$('importFile').click()" ${storeReadOnly?'disabled':''}>Load handover</button><input hidden id="importFile" type="file" accept=".json" onchange="restoreStore(this.files[0]);this.value=''">`}</div></section>
+ <div id="printList"><h2>SpareSetu · Shift handover</h2>${rows.map(r=>`<div class="printBin"><b>${escapeText(place(r))}</b><p>${escapeText(r.code||'Unidentified')} · ${escapeText(r.description)} · Qty ${r.qty} · ${statusText(r)} · ${escapeText(r.operator)} · ${stamp(r)}</p></div>`).join('')}</div>`
+}
+function storeRows(){
+ const terms=findText.toLowerCase().trim().split(/\s+/);
+ const found=store.map((lot,i)=>({lot,i,r:current(lot)})).filter(({r})=>{
+  const line=[r.code,r.description,place(r),r.operator].join(' ').toLowerCase();
+  return (!pendingOnly||!r.verified)&&(terms.every(t=>line.includes(t))||!!r.code&&r.code===normalCode(findText))
+ }).sort((a,b)=>b.r.updated-a.r.updated);
+ if(!found.length)return `<div class="empty">${store.length?'No records match this filter. Try a shorter clue.':'Your register is empty. Supplier stock is listed separately.'}</div>`;
+ return found.map(({r,lot,i})=>`<article class="lot">
+ <div class="split"><h3>${escapeText(r.code||'Unidentified item')}</h3><span class="pill ${r.verified?r.qty?'':'closed':'conditional'}">${statusText(r)}</span></div>
+ <p>${escapeText(r.description)}</p><div class="bin"><b>${escapeText(place(r))}</b> · Qty ${r.qty}</div>
+ <small>${escapeText(r.operator)} · ${stamp(r)}</small>
+ <div class="row"><button class="outline" onclick="editFind(${i})" ${storeReadOnly?'disabled':''}>${r.verified?'Recount or move':'Check or edit'}</button>
+ ${inStock(r)?`<button class="primary" onclick="issueFind(${i})" ${storeReadOnly?'disabled':''}>Issue one</button>`:''}
+ ${Object.hasOwn(parts,r.code)&&!active()&&!playing?`<button class="textlink" onclick="another('${r.code}')">See suppliers →</button>`:''}</div>
+ <details><summary>History (${lot.length})</summary>${lot.slice().reverse().map(x=>`<p>${stamp(x)} · ${escapeText(x.operator)} · ${x.action}<br>${escapeText(x.code||x.description)} · ${escapeText(place(x))} · Qty ${x.qty} · ${statusText(x)}</p>`).join('')}</details></article>`).join('')
+}
+function refreshRows(){$('lots').innerHTML=storeRows()}
+function field(k,label,sample,r){return `<label>${label}<input class="entry" name="${k}" placeholder="${sample}" value="${escapeText(r[k])}" maxlength="${limits[k]}" ${['code','description'].includes(k)?'':'required'}></label>`}
+function editFind(i=-1,sample=false){
+ draftIndex=i;
+ const r=i>=0?current(store[i]):sample?{code:'6205-2RS',description:'Conveyor motor 01',room:'Main store',rack:'A',shelf:'2',bin:'04',qty:3,operator:'Demo shift'}:{};
+ $('editor').innerHTML=`<form onsubmit="saveFind(event)">
+ <div class="split"><h2>${i<0?'Record a find':'Check or update'}</h2><button type="button" onclick="$('editor').close()" aria-label="Close">✕</button></div>
+ <p>${sample?'Sample only. Tick the box to simulate a physical check.':i<0?'No label? Leave the code blank and describe the item.':'A location change moves the entire lot. Recheck it before marking it available.'}</p>
+ <div class="fields">${field('code','Full code if known','6205-2RS',r)}${field('description','Description or machine','Conveyor bearing',r)}
+ ${field('room','Room','Main store',r)}${field('rack','Rack','A',r)}${field('shelf','Shelf','2',r)}${field('bin','Bin','04',r)}
+ <label>Physical count<input class="entry" name="qty" type="number" min="0" max="999999" step="1" value="${r.qty??1}" required></label>
+ ${field('operator','Counted by','Initials or shift ID',sample?r:{})}</div>
+ <label class="check"><input type="checkbox" name="verified"> I checked the full marking, location and quantity.</label>
+ <p>Unchecked records remain searchable but cannot be issued.</p>
+ <div role="alert" id="problem"></div><button class="primary full" type="submit">Save count</button></form>`;
+ $('editor').showModal()
+}
+function saveFind(e){
+ e.preventDefault();
+ const data=new FormData(e.target),r=Object.fromEntries(data);
+ r.verified=data.has('verified');r.qty=Number(r.qty);r.updated=Date.now();r.action='count';
+ if(draftIndex>=0&&placeFields.some(k=>r[k].trim()!==current(store[draftIndex])[k]))r.action='move';
+ try{addRevision(draftIndex,r);saved(`Saved ${r.code||'unidentified item'} at ${place(r)}. ${statusText(r)}.`)}
+ catch(err){$('problem').textContent=err.message}
+}
+function saved(message){
+ $('editor').close();notice=message;findText='';pendingOnly=false;render()
+}
+function issueFind(i){
+ const r=current(store[i]);if(!inStock(r))return;
+ $('editor').innerHTML=`<form onsubmit="issueUnit(event,${i})"><h2>Issue one ${escapeText(r.code)}</h2><p>${escapeText(place(r))}</p><p>After physical collection, reduce this count from ${r.qty} to ${r.qty-1}.</p>
+ ${field('operator','Issued by','Initials or shift ID',{})}<div id="problem" role="alert"></div>
+ <div class="row"><button type="button" class="outline" onclick="$('editor').close()">Cancel</button><button class="primary" type="submit">Confirm issue</button></div></form>`;
+ $('editor').showModal()
+}
+function issueUnit(e,i){
+ e.preventDefault();const r=current(store[i]);if(!inStock(r))return;
+ try{addRevision(i,{...r,operator:new FormData(e.target).get('operator'),action:'issue',updated:Date.now(),qty:r.qty-1});saved(`Issued one ${r.code}. ${r.qty-1} left in bin ${r.bin}.`)}
+ catch(err){$('problem').textContent=err.message}
+}
+function downloadStore(){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([packStore(store)],{type:'application/json'}));a.download='SpareSetu-handover.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+async function restoreStore(f){
+ if(!f||store.length)return;
+ try{
+  if(f.size>10000000)throw Error('Choose a register smaller than 10 MB.');
+  const rows=decodeStore(await f.text());
+  if(store.length||!rows.length)throw Error('Use a nonempty handover in an empty register.');
+  commitStore(rows);findText='';pendingOnly=false;notice=`Loaded ${rows.length} records. Check counts at the shelf before use.`;render()
+ }catch(e){alert('Could not load handover. '+e.message)}
+}
+function printBins(){window.print()}
+loadStore();
+
+
+function inventory(){
+ return title('Nagpur / Sample data','Stock registry')+`<section class="panel"><div class="subtitle"><h2>8 suppliers · 9 listings</h2><p>These are external listings. Use Storeroom for your own bin counts.</p>${active()||playing?'<p>Finish the current request or replay before starting another.</p>':''}</div><div class="scroll"><table><thead><tr><th>Part number</th><th>Supplier</th><th>Area</th><th>Quantity</th></tr></thead><tbody>
+ ${stock.map(r=>`<tr><td><button class="outline mono" onclick="another('${r.code}')" ${active()||playing?'disabled':''}>${r.code}</button></td><td>${r.name}</td><td>${r.area}</td><td>${r.qty}</td></tr>`).join('')}</tbody></table></div></section>`
+}
+function historyPage(){
+ const wins=jobs.filter(j=>j.winner).map(j=>j.stop-j.start).sort((a,b)=>a-b),n=wins.length,
+ med=n?(wins[Math.floor(n/2)]+wins[Math.floor((n-1)/2)])/2:0;
+ const stats=[['Requests',jobs.length],['Confirmed',n],['Match rate',jobs.length?(n/jobs.length*100).toFixed(1)+'%':'—'],['Median match',n?time(med):'—']];
+ return title('This session / All requests','Request history')+`<div class="stats">${stats.map(([k,v])=>`<section class="panel pad"><small>${k}</small><b>${v}</b></section>`).join('')}</div><section class="panel">${jobs.length?`<div class="scroll"><table><thead><tr><th>Request</th><th>Part</th><th>Source</th><th>Result</th><th>Supplier</th><th>Elapsed</th></tr></thead><tbody>${jobs.map(j=>`<tr><td>${j.id}</td><td>${j.code}</td><td>${j.sensor?'Sentinel':'Manual'}</td><td>${j.state==='pending'?'<button class="outline" onclick="go(\'desk\')">View request</button>':statuses[j.state]}</td><td>${j.winner?.name||'—'}</td><td>${j.stop?time(j.stop-j.start):'In progress'}</td></tr>`).join('')}</tbody></table></div><p class="note">Match rate includes every request. Median time uses confirmed leads only.</p>`:`<div class="pad"><h2>No requests yet</h2><p>Send a practice request to see your results here.</p><button style="margin-top:16px" class="primary" onclick="go('desk')">Open sourcing</button></div>`}</section>`
+}
+
+function replay(){
+ if(playing||active())return;
+ playing=true;step=0;sensorJob=null;nextSample=Date.now();render()
+}
+function sensorPage(){
+ const pts=values.slice(0,step).map((v,i)=>[52+i*17,250-v*340]);
+ const message=step===33?'Alert triggered':step>30?`${step-30} of 3 high readings`:playing?'Learning baseline':'Ready to replay';
+ return title('Sentinel / Motor 01','Vibration monitor')+`<div class="grid"><section class="panel pad"><div class="eyebrow">Motor 01 · Bearing</div><h2>6205-2RS</h2><p>Replay 30 normal vibration readings followed by three spikes. The third spike triggers a line-down request.</p>
+ <div class="details" style="margin:18px 0"><strong>${message}</strong><br>${step} / 33 readings</div>
+ ${active()?`<button class="primary full" onclick="go('desk')">View ${job.id}</button><p>Finish this request to run another replay.</p>`:`<button class="primary full" onclick="replay()" ${playing?'disabled':''}>${icon('play')}${playing?'Replaying…':step?'Replay again':'Run sensor replay'}</button>`}
+ ${sensorJob?`<p>Created ${sensorJob.id} · ${statuses[sensorJob.state]}</p>`:''}</section>
+ <section class="panel pad"><h2>Vibration RMS</h2><p>Synthetic readings · relative units</p>
+ <svg id="chart" viewBox="0 0 630 290" role="img" aria-label="Vibration readings by sample number">
+ ${[0,.2,.4,.6].map(v=>`<path d="M52 ${250-v*340}H600" stroke="#ceddda"/><text x="13" y="${255-v*340}" font-size="14" fill="#496568">${v.toFixed(1)}</text>`).join('')}
+ <path d="M52 210.9H600" stroke="#b35312" stroke-dasharray="5 4"/><text x="65" y="199" fill="#9c450e" font-size="14">Alert threshold 0.115</text>
+ <polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#087565" stroke-width="3"/>
+ ${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i<30?3.5:6}" fill="${i<30?'#087565':'#d85c21'}"/>`).join('')}
+ ${[1,10,20,30,33].map(n=>`<text x="${52+(n-1)*17}" y="276" text-anchor="middle" font-size="14" fill="#496568">${n}</text>`).join('')}</svg>
+ <p>The baseline is 0.10. Three consecutive readings of 0.60 exceed the threshold. Each replay starts a fresh sensor scenario.</p></section></div>`
+}
+function clock(){
+ if($('clock')&&active())$('clock').textContent=time(Math.max(0,job.end-Date.now()));
+ if($('widen'))$('widen').textContent='Next invitations in '+Math.max(0,Math.ceil((job.wide-Date.now())/1000))+'s'
+}
+function render(){
+ $('nav').innerHTML=Object.entries(names).map(([k,v])=>`<button onclick="go('${k}')" ${view===k?'class="active" aria-current="page"':''}>${icon(k)}${v}${k==='desk'&&active()?'<i class="dot"></i>':''}</button>`).join('');
+ $('main').innerHTML=({desk,store:storePage,stock:inventory,sensor:sensorPage,log:historyPage})[view]();clock()
+}
+setInterval(()=>{
+ if(playing&&Date.now()>=nextSample){
+  nextSample=Date.now()+150;step++;
+  if(step===33){const staying=view==='store';playing=false;code='6205-2RS';urgent=true;start(true,staying);return}
+  if(view==='sensor')render()
+ }
+ if(advance()&&view!=='store')render();clock()
+},100);
+render();
+</script>
+</body></html>

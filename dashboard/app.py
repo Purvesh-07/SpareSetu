@@ -8,6 +8,7 @@ import streamlit as st
 from app import config
 from app.registry.importer import COLUMNS
 from app.knowledge.catalogue import CATALOGUE,resolve
+from dashboard import storeroom
 
 st.set_page_config(page_title="SpareSetu | Control desk",page_icon="⚙",layout="wide")
 
@@ -45,7 +46,7 @@ if not demo and not st.session_state.get("signed_in"):
 with st.sidebar:
     st.title("SpareSetu")
     st.caption("NAGPUR  /  MAINTENANCE")
-    page=st.radio("Workspace",["Live requests","Map","Stock registry","Performance"])
+    page=st.radio("Workspace",["Live requests","Storeroom","Map","Stock registry","Performance"])
     if demo:
         st.info("Practice mode · Simulated stock and locations. No supplier messages.")
     else:
@@ -67,6 +68,11 @@ def act(d,action):
 @st.fragment(run_every="3s")
 def board():
     data=api("/board")
+    local = {}
+    if any(j["status"]=="pending" for j in data["jobs"]):
+        for entry in api("/storeroom").get("items", []):
+            if entry["verified"] and entry["qty"]:
+                local.setdefault(entry["code"], []).append(entry)
     metrics(data["metrics"])
     if data["failed"]: st.warning(f"{data['failed']} outbound messages failed or are still sending. Check channel access.")
     st.caption("Latest 30 requests · time from intake to match or closure · estimated straight-line distances")
@@ -78,6 +84,10 @@ def board():
             a.caption("#"+j["id"])
             b.metric("Elapsed",elapsed(j))
             c.write(j["urgency"].upper())
+            if j["status"]=="pending" and j["code"] in local:
+                st.info("Internal stock recorded. Check the shelf before collecting from a supplier.")
+                for entry in local[j["code"]]:
+                    st.text(f"{storeroom.location(entry)} · Qty {entry['qty']} · {storeroom.timestamp(entry)}")
             if j.get("match"):
                 m=j["match"]
                 st.success(f"{m['name']} · {m['area']} · {m['contact']} · offered {j['offered']}")
@@ -115,6 +125,7 @@ def intake():
         lat=st.number_input("Latitude",-90.,90.,config.ORIGIN[0],format="%.5f")
         lon=st.number_input("Longitude",-180.,180.,config.ORIGIN[1],format="%.5f")
     canonical=resolve(code)
+    storeroom.prompt(api,code)
     if not canonical:
         result=api("/parts/search",q=code)
         choices=result.get("semantic_hints",[])+result["matches"]
@@ -186,6 +197,7 @@ if page=="Live requests":
     if demo: intake()
     else: st.caption("Use private chat for new requests and supplier replies.")
     board()
+elif page=="Storeroom": storeroom.show(api)
 elif page=="Stock registry": registry()
 elif page=="Map":
     data=api("/board")
