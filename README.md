@@ -1,267 +1,156 @@
-## 🚀 Live Interactive Demo
-
-[Launch SpareSetu](https://purvesh-07-sparesetu.static.hf.space/index.html)
-
-Explore industrial spare-part sourcing, supplier ranking,
-simulated confirmations and predictive maintenance alerts.
-
-
 # SpareSetu
 
-**Intelligent industrial spare-parts sourcing and condition-based maintenance**
+**Metro spare parts management and shift handover**
 
-SpareSetu helps maintenance teams locate nearby industrial spare parts, confirm supplier availability and coordinate faster sourcing when machinery breaks down. The platform combines OCR-assisted part identification, a digital supplier registry, explainable ranking, Telegram communication and a dashboard for measuring sourcing performance.
+Junction 2027 Metro Buildathon · PS 02 · Missing Spare Part · Twist S2 · Nagpur, India
 
-Built as a hackathon prototype focused on industrial maintenance and spare-parts networks in Nagpur, India.
+[Open the interactive demo](https://huggingface.co/spaces/Purvesh-07/SpareSetu) · [Try the storeroom](#try-the-storeroom) · [Run locally](#run-locally) · [Test results](#test-results)
 
-## PS 02 · Twist S2 · Missing spare part
+SpareSetu helps maintenance crews find verified spares on site, confirm availability with nearby suppliers and leave a searchable record for the next shift.
 
-The storekeeper has retired and no location records exist. Start in **Storeroom** with a physical count. Save an unknown part by description, then verify its marking and location. Search by machine or part, record moves and withdrawals, and hand over the register to the next shift.
+## The missing spare part
 
-Open [the standalone demo](space/index.html) in a browser or follow the [one-minute walkthrough and upgrade instructions](docs/Storeroom_S2.md). The Python dashboard provides a shared register. The standalone demo stores sample entries in the current browser.
+A conveyor stops. The maintenance team needs a `6205-2RS` bearing. The storekeeper who knew every shelf has retired, and nobody wrote down where the spares were kept.
 
-[Features](#key-features) · [Architecture](#system-architecture) · [Quick start](#quick-start) · [Demo](#demo-workflow) · [Validation](#testing-and-validation)
+The S2 challenge starts with an empty register. A technician can record three bearings by location and machine name even if the label is unreadable. The next shift can find that clue, verify the full code and withdraw a bearing. If the shelf is empty, the same code starts a supplier search.
 
----
+## Try the storeroom
 
-## The problem
+Open the [browser demo](https://huggingface.co/spaces/Purvesh-07/SpareSetu) and select **Storeroom**. This walkthrough uses fictional stock and takes about a minute.
 
-Industrial equipment can remain unavailable while a maintenance engineer searches for a replacement bearing, belt, valve or sensor. Part markings may be difficult to read, local inventory may be scattered across handwritten registers and spreadsheets, and availability often has to be confirmed through repeated phone calls.
+| Step | What to do | What to check |
+| --- | --- | --- |
+| 1. Record a find | Choose **Try a sample find**. Clear the part code, keep `Conveyor motor 01` and the count of **3**, leave the checkbox unticked and select **Save count**. | Search for `conveyor`. You can find the row, but you cannot issue a unit yet. |
+| 2. Verify the label | Choose **Check or edit**, enter `6205-2RS`, enter a shift ID under **Counted by**, tick the box to simulate a shelf check and save. | The verified location is **Main store → Rack A → Shelf 2 → Bin 04**. |
+| 3. Find and issue | Open **Sourcing**, select `6205-2RS` and choose **Locate or issue stock**. Select **Issue one**, enter a shift ID and select **Confirm issue**. | The count falls to **2**. Open **History** to see the changes. |
+| 4. Hand over | Choose **Save handover**. To try a restore, open the demo in a different browser with an empty register and choose **Load handover**. | The next shift can search by machine name and recover the bin and remaining count. |
 
-SpareSetu brings part identification, inventory discovery and supplier confirmation into a single workflow. Its goal is to reduce the time spent locating a suitable spare and make that interval measurable.
+**Try a different suffix.** Select `6205-ZZ` in **Sourcing**. The `6205-2RS` bin should no longer appear as an exact match. A missing match means the register has no verified, positive count for that code. An unchecked shelf may still contain the part.
 
-## Key features
+**Try a supplier request.** Select `6205-2RS` and **Line down**, then choose **Send practice request**. Answer **No** for the first supplier and **Yes** for the second. The demo shows the selected supplier and closes the other offers. Issuing internal stock and contacting suppliers are separate actions.
 
-| Feature | Capability |
-| --- | --- |
-| Storeroom | Rebuild an empty register, search physical bins, verify counts, issue parts and export a shift handover |
-| Part identification | Identify printed part numbers with Tesseract OCR, with user confirmation before dispatch |
-| Spare-parts knowledge | Normalize codes against a sample catalogue of 62 entries and flag potential alternatives for engineering review |
-| Digital inventory | Import CSV and Excel stock lists, extract draft rows from printed ledgers and review inventory freshness |
-| Supplier matching | Rank nearby suppliers using part compatibility, distance, reply history, stock freshness and trust |
-| Confirmation workflow | Send requests in timed batches, accept the first valid confirmation atomically and close competing offers |
-| Telegram interface | Receive requests and supplier replies through a private Telegram test bot |
-| Operations dashboard | Track requests, winning suppliers, approximate locations, inventory and sourcing KPIs through Streamlit |
-| Sentinel | Simulate abnormal vibration readings and generate a spare-parts request when configured conditions are met |
+## Choose a version
 
-Optional adapters are included for WhatsApp, Gemini-based recognition, local speech transcription, PostgreSQL, PostGIS and semantic search.
+| | [Browser demo](space/index.html) | [Local dashboard](dashboard/app.py) |
+| --- | --- | --- |
+| Best for | A quick walkthrough without installation | Testing the API, persistent register and sourcing workflow |
+| Storage | Browser storage where permitted. Practice requests reset on refresh. | SQLite by default. Operators using the same backend share the register. |
+| Shift handover | Download JSON with history and restore into an empty register | Download a CSV snapshot of current counts. The database keeps revision history. |
+| Supplier replies | Simulated in JavaScript | Simulated in demo mode. Live messaging requires separate configuration. |
 
-## System architecture
+The public Space runs a standalone HTML file. It has no Python server and does not sync with the local dashboard. Use sample data and save a handover before switching browsers or clearing storage. The CSV and JSON formats are different.
 
-~~~mermaid
-flowchart TD
-    A["Engineer: part code or photo"] --> B["Identification and confirmation"]
-    B --> C["Catalogue and supplier registry"]
-    C --> D["Weighted supplier ranking"]
-    D --> E["Timed supplier dispatch"]
-    E --> F["First valid confirmation"]
-    F --> G["Supplier lead and pickup details"]
-    G --> H["Live dashboard and KPIs"]
-    I["Sentinel vibration input"] --> C
-~~~
+## How it works
 
-FastAPI provides the service layer, SQLite stores the local prototype state, and Streamlit presents the operator interface. Telegram supports the engineer-to-supplier communication flow. Demo mode uses the same sourcing and confirmation logic with fictional suppliers and simulated replies.
+The local Python application uses a Streamlit dashboard, a FastAPI service and SQLite. The storeroom records physical counts separately from supplier inventory.
 
-### Explainable supplier ranking
+```mermaid
+flowchart LR
+    subgraph ui["Streamlit dashboard"]
+        shelf["Storeroom"]
+        desk["Live requests"]
+    end
+    subgraph api["FastAPI"]
+        register["Bin counts and history"]
+        rank["Catalogue and supplier ranking"]
+        dispatch["Timed offers and confirmation"]
+    end
+    shelf -->|Count, move or issue| register
+    desk -->|Exact stock lookup| register
+    desk -->|Send request| rank
+    sensor["Sentinel vibration alert"] --> rank
+    rank --> dispatch
+    dispatch -->|Selected lead| desk
+    register <--> db[("SQLite")]
+    dispatch <--> db
+```
 
-Suppliers are ranked by a weighted score on a 0–100 scale.
+- **[Storeroom](app/registry/storeroom.py)** accepts a description before a code is known. Only a verified entry with stock remaining can be issued. Each update checks the record revision, so two operators cannot both issue the same last unit from an old count.
+- **[Identification](app/understanding/ocr.py)** uses Tesseract to read printed labels. The operator confirms the full marking against a [62-entry sample catalogue](data/seed_catalogue.csv). The **Stock registry** also accepts CSV and Excel supplier lists.
+- **[Supplier ranking](app/matching/ranker.py)** groups exact matches first, conditional alternatives second and category inquiries last. Within each group, the score weights match quality (35%), proximity (25%), reply history (15%), inventory freshness (15%) and an illustrative trust value (10%). Distance is straight-line distance.
+- **[Confirmation](app/dispatch/lock.py)** closes competing offers when the first valid confirmation wins. Conditional alternatives require review. The result is a supplier lead. The engineer still needs to check compatibility and arrange collection.
+- **[Sentinel](app/sentinel/rules.py)** uses 30 baseline vibration readings and checks for three consecutive high readings. A configured machine can trigger a sourcing request subject to a cooldown. The replay uses synthetic data. The [ESP32 sketch](firmware/sentinel/sentinel.ino) is provided for hardware testing.
 
-| Factor | Weight |
-| --- | ---: |
-| Part match quality | 35% |
-| Geographic proximity | 25% |
-| Historical reply rate | 15% |
-| Inventory freshness | 15% |
-| Trust prior | 10% |
+The [messaging adapters](app/channels/) support Telegram and WhatsApp. PostgreSQL, PostGIS, Gemini, speech transcription and semantic search are optional integrations with separate setup requirements. The walkthrough uses none of these services.
 
-Exact matches are prioritized before conditional alternatives and category-level inquiries. Proximity uses straight-line distance, with a distance-decay function in the score. The trust value is an illustrative prior until validated supplier evidence is available.
+## Run locally
 
-For example, bearing codes **6204-2RS** and **6204-ZZ** can have different sealing characteristics. A conditional lead requires review, and the engineer must verify the replacement against manufacturer specifications before use.
+### 1. Clone and try the offline example
 
-### Sentinel — condition-based maintenance
+With Git and Python installed, run these commands from a terminal. The example uses the Python standard library and a temporary database. It needs no credentials and sends no messages.
 
-The Sentinel module receives vibration features such as RMS and kurtosis. The current detection rule compares RMS against 30 baseline windows and looks for three consecutive deviations. A configured machine can then generate a sourcing request for its associated spare, subject to a cooldown.
-
-The included replay uses synthetic measurements. An ESP32 firmware sketch is provided for future hardware validation.
-
-## Technology stack
-
-| Layer | Technologies |
-| --- | --- |
-| Backend | Python, FastAPI, Uvicorn |
-| Dashboard | Streamlit |
-| Data storage | SQLite, optional PostgreSQL |
-| Recognition | Tesseract OCR, optional Gemini and Faster Whisper |
-| Messaging | Telegram Bot API, optional WhatsApp Cloud API |
-| Matching | Catalogue rules, Haversine distance, weighted scoring |
-| IoT | ESP32 firmware, vibration feature ingestion |
-| Deployment and testing | Docker Compose, Python unittest |
-
-## Quick start
-
-### 1. Clone the repository
-
-~~~bash
+```bash
 git clone https://github.com/Purvesh-07/SpareSetu.git
 cd SpareSetu
-~~~
-
-### 2. Run the offline demonstration
-
-~~~bash
 python offline_demo.py
-~~~
+```
 
-This exercise uses Python's standard library and a temporary database. It demonstrates supplier ranking, confirmation locking, alternative review and Sentinel replay without credentials or internet access.
+Use `python3` if that is your Python command. Look for a winning supplier, a blocked late reply and a practice request from the sensor replay.
 
-### 3. Install the application
-
-Python 3.14.7 was used for local verification. Python 3.12 or 3.13 is also a practical choice if optional dependency installation is difficult.
+### 2. Set up the dashboard
 
 **Windows PowerShell**
 
-~~~powershell
+```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe setup_local.py
-~~~
+```
 
 **Linux or macOS**
 
-~~~bash
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python setup_local.py
-~~~
+```
 
-The setup script creates a private configuration file from the supplied template. Keep MODE=demo for the initial run. Install [Tesseract OCR](https://tesseract-ocr.github.io/tessdoc/Installation.html) separately for photo and ledger recognition.
+[Setup](setup_local.py) creates a private `.env` from [.env.example](.env.example) and preserves any existing configuration. Check that `MODE=demo` before practicing. Keep credentials, database files and real stock records private. Back up an existing database before starting the updated API, which applies the [storeroom migration](app/db/migrations/002_storeroom.sql) on startup.
 
-### 4. Start the application
+Install [Tesseract OCR](https://tesseract-ocr.github.io/tessdoc/Installation.html) separately for photo and printed ledger recognition. Manual entry works without it.
 
-Run the backend and dashboard in two separate terminals from the repository root.
+### 3. Start both services
 
-**Terminal 1 — FastAPI backend**
+Open two terminals in the repository root. The commands below use PowerShell. On Linux or macOS, replace `.\.venv\Scripts\python.exe` with `.venv/bin/python` in each command.
 
-~~~powershell
+**Terminal 1 · FastAPI**
+
+```powershell
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-~~~
+```
 
-**Terminal 2 — Streamlit dashboard**
+**Terminal 2 · Streamlit**
 
-~~~powershell
+```powershell
 .\.venv\Scripts\python.exe -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true
-~~~
+```
 
-On Linux or macOS, activate the virtual environment in each terminal and use python in place of the Windows executable.
+Check the [API health response](http://127.0.0.1:8000/health) for demo mode, then open the [dashboard](http://127.0.0.1:8501). The [API reference](http://127.0.0.1:8000/docs) lists the available endpoints.
 
-| Service | Local address |
-| --- | --- |
-| SpareSetu Dashboard | [localhost:8501](http://127.0.0.1:8501) |
-| Backend health | [localhost:8000/health](http://127.0.0.1:8000/health) |
-| Interactive API documentation | [localhost:8000/docs](http://127.0.0.1:8000/docs) |
+In **Storeroom**, save a verified count for `6205-2RS`. In **Live requests**, type that code or upload the [sample label](data/test_photos/label.png) and confirm the marking. Check that the bin appears before sending a practice request. To explore external inventory, preview the [sample CSV](data/demo_stock/additional.csv) in **Stock registry**.
 
-Keep both services running. For local Telegram setup, additional configuration and hardware notes, follow the [manual build guide](docs/SpareSetu_Manual_Build_Guide.md). Use a separate live database and approved test accounts.
+## Test results
 
-## Demo workflow
+On Windows with Python 3.14.7, **34 of 34 automated tests passed** on the S2 source snapshot (`98b24ce`). The [seven storeroom tests](tests/test_storeroom.py) cover unknown finds, verification, moves, persistence, conflicting updates, API access and dashboard lookup.
 
-1. Open **Live requests** in the dashboard.
-2. Upload [the sample bearing label](data/test_photos/label.png) or enter the part number 6205-2RS.
-3. Confirm the code, choose **line down** urgency and send a practice request.
-4. Review the ranked supplier candidates. Decline one and confirm another.
-5. Verify that the winning supplier is recorded and competing confirmations are closed.
-6. Open **Stock registry** and preview the [example inventory import](data/demo_stock/additional.csv).
-7. Explore **Map** and **Performance** for the selected location, confirmed requests and time-to-match metrics.
+Run the suite from the repository root after installing the dependencies.
 
-To demonstrate Sentinel, keep the backend running in demo mode and use a fresh demo sensor history.
-
-~~~powershell
-.\.venv\Scripts\python.exe -m tests.replay_sensor
-~~~
-
-The script sends simulated measurements to the local API. A new sourcing request should appear after the detection rule triggers, provided the machine cooldown is clear.
-
-See the [three-minute demo script](docs/demo_script.md) for a guided presentation.
-
-## Repository structure
-
-~~~text
-SpareSetu/
-├── app/
-│   ├── main.py           # FastAPI entry point
-│   ├── config.py         # Environment and application settings
-│   ├── channels/        # Telegram and WhatsApp adapters
-│   ├── understanding/   # OCR, vision and speech
-│   ├── knowledge/       # Catalogue and alternative part rules
-│   ├── registry/        # Stock imports and freshness
-│   ├── matching/        # Distance and supplier ranking
-│   ├── dispatch/        # Timers and confirmation locking
-│   ├── kpi/             # Sourcing metrics
-│   ├── sentinel/        # Sensor ingestion and detection rules
-│   └── db/              # Database models, migrations and seed data
-├── dashboard/           # Streamlit interface
-├── firmware/sentinel/   # ESP32 reference sketch
-├── data/                # Sample catalogue, inventory and test images
-├── tests/               # Automated tests and demo replay
-├── docs/                # Setup, verification and demo guides
-├── .env.example
-├── .gitignore
-├── Dockerfile
-├── docker-compose.yml
-├── offline_demo.py
-├── requirements.txt
-├── setup_local.py
-└── README.md
-~~~
-
-## Testing and validation
-
-The committed source was checked from a clean local snapshot on Windows using Python 3.14.7.
-
-| Check | Observed result |
-| --- | --- |
-| Automated unit and integration tests | **27/27 passed** |
-| First-confirmation locking | Passed, including competing replies |
-| FastAPI and dashboard component checks | Passed, with a mocked API in the dashboard test |
-| CSV/XLSX import checks | Passed |
-| Printed OCR test fixtures | 4/6 known labels correctly identified |
-| Unknown-label rejection | 2/2 correctly rejected |
-| Simulated vibration replay | Sourcing request generated |
-
-Run the automated tests locally.
-
-~~~powershell
+```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
-~~~
+```
 
-Evaluate the sample OCR images separately.
+| Separate check | PowerShell command | Observed behavior |
+| --- | --- | --- |
+| Label recognition with Tesseract | `.\.venv\Scripts\python.exe -m tests.run_photo_eval` | Recognized 4 of 6 known labels and rejected both unknowns. Missed `6204-ZZ` and `6205-ZZ`, so the evaluator exits with a failure status. |
+| Offline sourcing and sensor replay | `python offline_demo.py` | Blocked a late confirmation and created a practice request from simulated vibration readings. |
 
-~~~powershell
-.\.venv\Scripts\python.exe -m tests.run_photo_eval
-~~~
+To replay readings against a running demo API, use `.\.venv\Scripts\python.exe -m tests.replay_sensor` with a fresh sensor history and a clear cooldown.
 
-On the supplied synthetic images, Tesseract missed two ZZ suffixes. The evaluator deliberately returns a nonzero exit status when an expected positive label is missed. In normal use, unreadable or uncertain codes require manual confirmation.
+## Limits and next steps
 
-For test boundaries and implementation details, see [Verification and limits](docs/VERIFICATION.md).
+**Time to match** measures the interval from request intake to a confirmed lead. Collection, repair time and downtime savings require separate field measurements. The demo uses fictional suppliers and simulated readings. An operator enters the shift ID, so history alone cannot verify staff identity.
 
-## Prototype status and future scope
+Next steps include testing shelf counts across real shift changes, checking worn labels under varied lighting, validating supplier data and testing the sensor on physical equipment. A shared deployment also needs individual access controls, backups and monitoring.
 
-SpareSetu is a functional hackathon MVP using demonstration inventory and simulated machine readings. Its metrics measure the interval from request intake to a confirmed sourcing lead. Real-world downtime reductions, financial savings, stock accuracy and supplier response times require field evaluation.
-
-Planned next steps
-
-- Validate the catalogue, availability and alternative parts with authorized industrial suppliers.
-- Expand image testing to worn labels, real nameplates and varied lighting.
-- Validate WhatsApp, optional cloud recognition and deployment integrations.
-- Test the Sentinel ESP32 hardware against real vibration measurements.
-- Add stronger production authentication, delivery recovery, monitoring and privacy controls.
-
-Keep .env, runtime databases, Telegram tokens and device credentials private. The repository supplies templates and demonstration data. Sensor alerts are intended for prototype evaluation and require engineering validation before industrial use.
-
-## Contribution and feedback
-
-Feedback on industrial sourcing workflows, OCR accuracy, catalogue coverage and supplier onboarding is welcome. Open an issue in this repository with reproducible observations and avoid including credentials or private supplier information.
-
----
-
-**SpareSetu — Connecting maintenance needs with nearby spare-parts availability.**
+[Storeroom and API guide](docs/Storeroom_S2.md) · [Manual setup and Telegram](docs/SpareSetu_Manual_Build_Guide.md) · [Verification notes](docs/VERIFICATION.md) · [Demo script](docs/demo_script.md) · [Hindi and Marathi script](docs/demo_script_hindi_marathi.md)
